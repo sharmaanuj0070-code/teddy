@@ -1,0 +1,549 @@
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Teddy Day | For Betu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&amp;family=Dancing+Script:wght@700&amp;display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff4d6d;
+            --secondary: #ff8fa3;
+            --bg-light: #fff0f3;
+            --bg-dark: #1a0b0e;
+            --glass: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.8);
+            --text-main: #2d1b21;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --glass: rgba(20, 10, 10, 0.6);
+                --glass-border: rgba(255, 100, 100, 0.2);
+                --text-main: #ffe0e6;
+            }
+            body { background-color: var(--bg-dark); }
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            height: 100dvh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            font-family: 'Outfit', sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- Start Screen --- */
+        #start-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            transition: opacity 0.8s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .start-btn {
+            padding: 15px 40px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(255, 77, 109, 0.6);
+            animation: pulseBtn 1.5s infinite;
+        }
+
+        /* --- Main Card --- */
+        .container {
+            position: relative;
+            width: 90%;
+            max-width: 400px;
+            background: var(--glass);
+            padding: 2rem;
+            border-radius: 30px;
+            border: 2px solid var(--glass-border);
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .container.visible { opacity: 1; transform: translateY(0); }
+
+        .names {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 5px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        h1 { font-size: 1.5rem; color: var(--text-main); margin-bottom: 15px; }
+
+        /* --- Panda & Photo Zone --- */
+        .panda-wrapper {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .panda-img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .secret-photo {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            border-radius: 50%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            z-index: 3;
+            transition: opacity 0.2s ease;
+            box-shadow: 0 0 30px var(--primary);
+        }
+
+        /* Hug Animation */
+        .hugging .panda-wrapper {
+            transform: scale(0.95);
+            animation: shake 0.5s infinite;
+        }
+
+        /* Double Tap Animation */
+        .kiss-anim {
+            animation: kissPop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes shake {
+            0% { transform: scale(0.95) rotate(0deg); }
+            25% { transform: scale(0.95) rotate(-2deg); }
+            75% { transform: scale(0.95) rotate(2deg); }
+            100% { transform: scale(0.95) rotate(0deg); }
+        }
+
+        @keyframes kissPop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2) rotate(-10deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        /* --- UI Elements --- */
+        .progress-track {
+            width: 100%; height: 8px;
+            background: rgba(0,0,0,0.1);
+            border-radius: 10px;
+            margin: 15px 0;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-fill {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
+            transition: width 0.1s linear;
+        }
+
+        .status-msg {
+            font-weight: 600;
+            color: var(--primary);
+            min-height: 24px;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .message-box {
+            font-size: 0.95rem;
+            color: var(--text-main);
+            line-height: 1.5;
+            min-height: 60px;
+            margin-bottom: 15px;
+            opacity: 0.8;
+        }
+
+        .timer { font-size: 0.75rem; margin-top: 15px; opacity: 0.6; color: var(--text-main); }
+
+        /* Floating Hearts */
+        .floating-heart {
+            position: absolute;
+            pointer-events: none;
+            animation: floatUp 2s ease-out forwards;
+            font-size: 1.5rem;
+            z-index: 100;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.5); opacity: 1; }
+            100% { transform: translateY(-150px) scale(1.5); opacity: 0; }
+        }
+
+        @keyframes pulseBtn { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+        /* --- Settings Panel --- */
+        .settings-btn {
+            position: absolute;
+            top: 10px; right: 10px;
+            background: rgba(255,255,255,0.5);
+            border: none;
+            border-radius: 50%;
+            width: 30px; height: 30px;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .settings-panel {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.95);
+            border-radius: 30px;
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .hidden { display: none !important; }
+        
+        .upload-btn {
+            margin-top: 10px;
+            padding: 10px 20px;
+            background: var(--text-main);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        /* Canvas & Screenshot */
+        canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 99; }
+        body.screenshot-mode .hide-on-shot { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div id="start-screen">
+        <div style="font-size: 3rem; margin-bottom: 20px;">🐼</div>
+        <p style="margin-bottom: 20px; font-family:'Dancing Script'; font-size: 1.5rem;">A Surprise For You</p>
+        <button class="start-btn" onclick="initExperience()">Tap to Open</button>
+    </div>
+
+    <audio id="bg-music" loop="">
+        <source src="Those_Eyes_-_New_West_(mp3.pm).mp3" type="audio/mpeg">
+    </audio>
+
+    <canvas id="confetti"></canvas>
+
+    <div class="container" id="card">
+        <button class="settings-btn hide-on-shot" onclick="toggleSettings()">⚙️</button>
+        
+        <div class="settings-panel hidden" id="settings-panel">
+            <h3>Customize Experience</h3>
+            <p style="font-size: 0.8rem; margin: 10px 0; color: #666;">Upload a photo to be revealed inside the Panda!</p>
+            <input type="file" id="img-upload" accept="image/*" hidden="">
+            <label for="img-upload" class="upload-btn">Choose Photo</label>
+            <button class="upload-btn" onclick="toggleSettings()" style="background: var(--primary); margin-top: 20px;">Close</button>
+        </div>
+
+        <div class="names" id="recipient-name">Heyy Betu</div>
+        <h1>Happy Teddy Day! 🐼</h1>
+        
+        <div class="message-box" id="typewriter"></div>
+
+        <div class="panda-wrapper" id="interaction-zone">
+            <div class="secret-photo" style="background-image: url(&quot;https://images.unsplash.com/photo-1518568814500-bf0f8d125f46?ixlib=rb-4.0.3&amp;auto=format&amp;fit=crop&amp;w=800&amp;q=80&quot;); opacity: 0;"></div>
+            <img src="https://media.tenor.com/7Sj-O2A1hOAAAAAj/tkthao219-panda.gif" class="panda-img" alt="Cute Panda">
+        </div>
+
+        <div class="progress-track">
+            <div class="progress-fill" id="fill-bar" style="width: 0%;"></div>
+        </div>
+
+        <div class="status-msg" id="status-text">Hold to Hug | Double Tap to Kiss</div>
+        
+        <div class="timer" id="timer">3d 20h until Valentine's Day</div>
+    </div>
+
+    <div class="hide-on-shot" style="position: fixed; bottom: 20px; display: flex; gap: 10px; z-index: 50;">
+        <button onclick="toggleMusic()" style="background: white; border:none; padding: 10px; border-radius:50%; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">🎵</button>
+        <button onclick="takeScreenshotMode()" style="background: white; border:none; padding: 10px; border-radius:50%; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">📸</button>
+    </div>
+
+    <script>
+        // --- Configuration & URL Parsing ---
+        const params = new URLSearchParams(window.location.search);
+        const recipient = params.get('to') || "Betu"; // Default name
+        const sender = params.get('from') || "Momo";
+        
+        document.getElementById('recipient-name').innerText = `Heyy ${recipient}`;
+        document.title = `Teddy Day | For ${recipient}`;
+
+        const message = `“Distance may separate us, but my heart is always with you. Every hug I owe you is waiting for when you’re back. Missing you more than words can say 🧸✨” - ${sender}`;
+
+        // --- Elements ---
+        const card = document.getElementById('card');
+        const startScreen = document.getElementById('start-screen');
+        const zone = document.getElementById('interaction-zone');
+        const bar = document.getElementById('fill-bar');
+        const statusText = document.getElementById('status-text');
+        const audio = document.getElementById('bg-music');
+        const secretPhoto = document.querySelector('.secret-photo');
+        const settingsPanel = document.getElementById('settings-panel');
+        
+        let progress = 0;
+        let hugInterval;
+        let isHugging = false;
+        let isCompleted = false;
+
+        // --- 1. Initialization ---
+        function initExperience() {
+            startScreen.style.opacity = '0';
+            setTimeout(() => {
+                startScreen.style.display = 'none';
+                card.classList.add('visible');
+                playMusic();
+                startTypewriter();
+            }, 800);
+        }
+
+        // --- 2. Typewriter Effect ---
+        function startTypewriter() {
+            let i = 0;
+            const el = document.getElementById('typewriter');
+            el.innerHTML = "";
+            function type() {
+                if (i < message.length) {
+                    el.innerHTML += message.charAt(i);
+                    i++;
+                    setTimeout(type, 50);
+                }
+            }
+            type();
+        }
+
+        // --- 3. Music Control ---
+        function playMusic() {
+            audio.volume = 0.4;
+            audio.play().catch(e => console.log("Audio requires interaction"));
+        }
+        function toggleMusic() {
+            if(audio.paused) audio.play();
+            else audio.pause();
+        }
+
+        // --- 4. The Hug Logic (Core Interaction) ---
+        function startHug(e) {
+            // Check if it's a double tap first, if so, don't hug
+            if (e.type === 'touchstart' && checkDoubleTap(e)) return;
+            
+            if(e.cancelable) e.preventDefault(); 
+            if(isCompleted) return;
+            
+            isHugging = true;
+            card.classList.add('hugging');
+            
+            // Loop for progress
+            hugInterval = setInterval(() => {
+                progress += 1.5; 
+                bar.style.width = `${progress}%`;
+                secretPhoto.style.opacity = progress / 100;
+
+                if(navigator.vibrate && progress % 10 === 0) navigator.vibrate(30);
+
+                if(progress < 30) statusText.innerText = "Squeezing...";
+                else if(progress < 70) statusText.innerText = "Never letting go...";
+                else statusText.innerText = "Almost there...";
+
+                if(Math.random() > 0.8) spawnHeart();
+
+                if(progress >= 100) completeHug();
+            }, 30);
+        }
+
+        function endHug() {
+            if(isCompleted) return;
+            isHugging = false;
+            clearInterval(hugInterval);
+            card.classList.remove('hugging');
+            
+            // Reset if not finished
+            progress = 0;
+            bar.style.width = '0%';
+            secretPhoto.style.opacity = '0';
+            statusText.innerText = "Hold to Hug | Double Tap to Kiss";
+        }
+
+        function completeHug() {
+            clearInterval(hugInterval);
+            isCompleted = true;
+            bar.style.width = '100%';
+            card.classList.remove('hugging');
+            statusText.innerText = "Hug Delivered! ❤️";
+            secretPhoto.style.opacity = '1';
+            
+            if(navigator.vibrate) navigator.vibrate([100, 50, 100]);
+            explodeConfetti();
+        }
+
+        // --- 5. Double Tap Logic ---
+        let lastTap = 0;
+        function checkDoubleTap(e) {
+            const currentTime = new Date().getTime();
+            const tapLength = currentTime - lastTap;
+            
+            if (tapLength < 300 && tapLength > 0) {
+                triggerKiss();
+                lastTap = 0; // reset
+                return true; // it was a double tap
+            }
+            lastTap = currentTime;
+            return false;
+        }
+        
+        // Also listen for mouse dblclick for desktop
+        zone.addEventListener('dblclick', triggerKiss);
+
+        function triggerKiss() {
+            // Visual feedback
+            zone.classList.add('kiss-anim');
+            setTimeout(() => zone.classList.remove('kiss-anim'), 600);
+            
+            // Burst of hearts
+            for(let i=0; i<10; i++) {
+                setTimeout(spawnHeart, i * 100);
+            }
+            
+            statusText.innerText = "Muah! 💋";
+            setTimeout(() => {
+                if(!isCompleted) statusText.innerText = "Hold to Hug | Double Tap to Kiss";
+                else statusText.innerText = "Hug Delivered! ❤️";
+            }, 1500);
+
+            if(navigator.vibrate) navigator.vibrate([50, 50]);
+        }
+
+        // --- 6. Event Listeners ---
+        zone.addEventListener('mousedown', startHug);
+        zone.addEventListener('touchstart', startHug);
+        
+        window.addEventListener('mouseup', endHug);
+        window.addEventListener('touchend', endHug);
+
+        // --- 7. Photo Upload Logic ---
+        function toggleSettings() {
+            settingsPanel.classList.toggle('hidden');
+        }
+
+        document.getElementById('img-upload').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    secretPhoto.style.backgroundImage = `url(${e.target.result})`;
+                    toggleSettings(); // Close panel
+                    alert("Photo updated! Hold the panda to reveal it.");
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // --- 8. Effects & Utility ---
+        function spawnHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('floating-heart');
+            heart.innerHTML = ['❤️','🧸','💖','💋'][Math.floor(Math.random()*4)];
+            heart.style.left = Math.random() * 80 + 10 + '%';
+            heart.style.top = '50%';
+            card.appendChild(heart);
+            setTimeout(() => heart.remove(), 2000);
+        }
+
+        // Timer
+        setInterval(() => {
+            const now = new Date();
+            const vday = new Date(now.getFullYear(), 1, 14); 
+            if(now > vday) vday.setFullYear(vday.getFullYear() + 1);
+            const diff = vday - now;
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            document.getElementById('timer').innerText = `${days}d ${hours}h until Valentine's Day`;
+        }, 1000);
+
+        // Screenshot Mode
+        function takeScreenshotMode() {
+            document.body.classList.add('screenshot-mode');
+            alert("UI hidden! Tap anywhere to restore.");
+            setTimeout(() => {
+                window.addEventListener('click', () => {
+                    document.body.classList.remove('screenshot-mode');
+                }, {once:true});
+            }, 100);
+        }
+
+        // Confetti
+        function explodeConfetti() {
+            const canvas = document.getElementById('confetti');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            let particles = [];
+            const colors = ['#ff4d6d', '#ff8fa3', '#fff', '#ffd166'];
+
+            function Particle() {
+                this.x = canvas.width / 2;
+                this.y = canvas.height / 2;
+                this.size = Math.random() * 10 + 5;
+                this.speedX = Math.random() * 10 - 5;
+                this.speedY = Math.random() * 10 - 5;
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+                this.update = function() {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+                    this.size *= 0.96;
+                }
+                this.draw = function() {
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            for(let i=0; i<150; i++) particles.push(new Particle());
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for(let i=0; i<particles.length; i++){
+                    particles[i].update();
+                    particles[i].draw();
+                }
+                particles = particles.filter(p => p.size > 0.5);
+                if(particles.length > 0) requestAnimationFrame(animate);
+                else ctx.clearRect(0,0,canvas.width,canvas.height);
+            }
+            animate();
+        }
+    </script>
+
+</body></html>
